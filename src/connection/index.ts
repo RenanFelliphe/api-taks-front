@@ -7,7 +7,7 @@ const config: Knex.Config = {
         port: 3306,
         user: 'root',
         password: 'root',
-        database: 'desenv_web_rpv'
+        database: 'devweb'
     },
     pool: { min: 2, max: 10 }
 }

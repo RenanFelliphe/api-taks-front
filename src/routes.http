@@ -1,0 +1,20 @@
+### Buscar prioridades
+GET http://localhost:3000/api/prioridade
+
+### Buscar categorias
+GET http://localhost:3000/api/categoria
+
+### Buscar status
+GET http://localhost:3000/api/status
+
+### Listar tasks
+GET http://localhost:3000/api/task
+
+### Criar task
+POST http://localhost:3000/api/task
+Content-Type: application/json
+
+{
+  "titulo": "Teste",
+  "descricao": "Descrição de teste"
+}

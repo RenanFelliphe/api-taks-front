@@ -4,6 +4,7 @@ import { Header } from "../components/Header";
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod"
+import { useEffect, useState } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,17 +28,17 @@ const ZTaskSchema = z.object({
   status:
     z.string().
       transform((val) => (val === "" ? undefined : val)).
-        default("Incompleto")
+      default("Incompleto")
   ,
   prioridade:
     z.string().
       transform((val) => (val === "" ? undefined : val)).
-        default("Baixa")
+      default("Baixa")
   ,
   categoria:
     z.string().
       transform((val) => (val === "" ? undefined : val)).
-        default("Indefinida")
+      default("Indefinida")
 })
 
 type ZTaskFormInput = z.input<typeof ZTaskSchema>
@@ -52,6 +53,33 @@ export default function Home() {
   } = useForm<ZTaskFormInput, any, ZTaskFormOutput>({
     resolver: zodResolver(ZTaskSchema)
   })
+
+  const [prioridade, setPrioridade] = useState([])
+  const [status, setStatus] = useState([])
+  const [categoria, setCategoria] = useState([])
+
+  useEffect(() => {
+    const fetchFunction = async () => {
+      try {
+        const prioridade = await fetch('http://localhost:3000/api/prioridade')
+        const prioridadeResponse = await prioridade.json()
+
+        const categoria = await fetch('http://localhost:3000/api/categoria')
+        const categoriaResponse = await categoria.json()
+
+        const status = await fetch('http://localhost:3000/api/status')
+        const statusResponse = await status.json()
+
+        setPrioridade(prioridadeResponse)
+        setStatus(statusResponse)
+        setCategoria(categoriaResponse)
+      } catch (error) {
+        return (console.log("Deu erro em algum dos fetch"))
+      }
+    }
+
+    fetchFunction()
+  }, [])
 
   const submitForm = (data: ZTaskFormOutput) => {
     console.log(data)
@@ -102,9 +130,11 @@ export default function Home() {
                 <label htmlFor="selectStatus" className="font-bold text-[.9rem] text-black">Status</label>
                 <select id="selectStatus" {...register("status")} className="text-slate-500 border border-zinc-300 rounded-md py-1 w-full">
                   <option value="">Selecione...</option>
-                  <option value="1">Opção 1</option>
-                  <option value="2">Opção 2</option>
-                  <option value="3">Opção 3</option>
+                  {
+                    status.map((item) =>
+                      <option key={item.idStatus} value={item.idStatus}>{item.valorStatus}</option>
+                    )
+                  }
                 </select>
               </div>
               <div className="flex flex-col text-[.9rem] w-full gap-1">
