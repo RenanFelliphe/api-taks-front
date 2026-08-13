@@ -1,5 +1,9 @@
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Header } from "../components/Header";
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -11,72 +15,122 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const ZTaskSchema = z.object({
+  titulo:
+    z.string().
+      min(3, "O título deve ter ao menos 3 caracteres")
+  ,
+  descricao:
+    z.string().
+      min(3, "A descrição deve ter ao menos 3 caracteres")
+  ,
+  status:
+    z.string().
+      transform((val) => (val === "" ? undefined : val)).
+        default("Incompleto")
+  ,
+  prioridade:
+    z.string().
+      transform((val) => (val === "" ? undefined : val)).
+        default("Baixa")
+  ,
+  categoria:
+    z.string().
+      transform((val) => (val === "" ? undefined : val)).
+        default("Indefinida")
+})
+
+type ZTaskFormInput = z.input<typeof ZTaskSchema>
+type ZTaskFormOutput = z.output<typeof ZTaskSchema>
+
 export default function Home() {
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
+  } = useForm<ZTaskFormInput, any, ZTaskFormOutput>({
+    resolver: zodResolver(ZTaskSchema)
+  })
+
+  const submitForm = (data: ZTaskFormOutput) => {
+    console.log(data)
+  }
+
   return (
-    <div
-      className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              index.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <Header></Header>
+      <main className="bg-zinc-100 p-5 md:pt-25 pt-50 w-full md:min-h-screen text-black flex flex-col md:flex-row items-center justify-top md:justify-center gap-5">
+        <div className="border border-zinc-300 rounded-xl p-10 flex flex-col gap-5 justify-top w-full md:w-230 md:min-h-150 md:h-[85%] min-h-50">
+          <div className="flex gap-10 items-baseline justify-between w-full">
+            <h1 className="font-bold text-[1.2rem]">Tarefas</h1>
+            <p className="text-slate-500 text-[1rem]">{'0'} encontrada(s)</p>
+          </div>
+          <div>
+            <ol className="list-disc w-full py-2 px-5">
+              <li>Exemplo de lista</li>
+            </ol>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="bg-white border border-zinc-300 rounded-xl px-10 py-16 flex flex-col items-center justify-top w-full md:w-150 md:min-h-10 md:h-[85%]">
+          <form onSubmit={handleSubmit(submitForm)} className="flex flex-col gap-7 w-full">
+            <div>
+              <h1 className="font-bold text-[1.2rem]">Nova Tarefa</h1>
+              <p className="text-slate-500">Envia um POST /task para a API.</p>
+            </div>
+
+            <div className="relative flex flex-col gap-1">
+              <div className="flex gap-1 pl-1">
+                <label htmlFor="inputTitulo" className="font-bold text-[.9rem] text-black">Título</label>
+                <span className="text-[1rem] text-red-500">*</span>
+              </div>
+              <input type="text" id="inputTitulo" {...register("titulo")} placeholder="Ex: Estudar HTML" className="text-[.9rem] outline-none text-slate-500 border border-zinc-300 rounded-md px-5 py-1 w-full" />
+              {errors.titulo && (<p className="text-[.8rem] text-red-600"> {errors.titulo.message} </p>)}
+            </div>
+
+            <div className="relative flex flex-col gap-1">
+              <div className="flex gap-1 pl-1">
+                <label htmlFor="inputDescricao" className="font-bold text-[.9rem] text-black">Descrição</label>
+              </div>
+              <textarea id="inputDescricao" {...register("descricao")} placeholder="Detalhe o que precisa ser feito" className="text-[.9rem] outline-none text-slate-500 border border-zinc-300 rounded-md min-h-30 px-5 py-1 w-full" />
+              {errors.descricao && (<p className="text-[.8rem] text-red-600"> {errors.descricao.message} </p>)}
+            </div>
+
+            <div className="flex md:gap-20 md:flex-row flex-col gap-5 w-full items-center justify-between">
+              <div className="flex flex-col text-[.9rem] w-full gap-1">
+                <label htmlFor="selectStatus" className="font-bold text-[.9rem] text-black">Status</label>
+                <select id="selectStatus" {...register("status")} className="text-slate-500 border border-zinc-300 rounded-md py-1 w-full">
+                  <option value="">Selecione...</option>
+                  <option value="1">Opção 1</option>
+                  <option value="2">Opção 2</option>
+                  <option value="3">Opção 3</option>
+                </select>
+              </div>
+              <div className="flex flex-col text-[.9rem] w-full gap-1">
+                <label htmlFor="selectPrioridade" className="font-bold text-[.9rem] text-black">Prioridade</label>
+                <select id="selectPrioridade" {...register("prioridade")} className="text-slate-500 border border-zinc-300 rounded-md py-1 w-full">
+                  <option value="">Selecione...</option>
+                  <option value="1">Opção 1</option>
+                  <option value="2">Opção 2</option>
+                  <option value="3">Opção 3</option>
+                </select>
+              </div>
+              <div className="flex flex-col text-[.9rem] w-full gap-1">
+                <label htmlFor="selectCategoria" className="font-bold text-[.9rem] text-black">Categoria</label>
+                <select id="selectCategoria" {...register("categoria")} className="text-slate-500 border border-zinc-300 rounded-md py-1 w-full ">
+                  <option value="">Selecione...</option>
+                  <option value="1">Opção 1</option>
+                  <option value="2">Opção 2</option>
+                  <option value="3">Opção 3</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" className="border font-bold cursor-pointer text-white bg-teal-500 rounded-xl w-full py-2 hover:bg-teal-600 hover:text-teal-400 hover:border-teal-300 transition-all duration-200 ease-in-out hover:transition-all hover:duration-200 hover:ease-in-out"> Criar Tarefa </button>
+          </form>
         </div>
       </main>
-    </div>
+    </>
   );
 }
